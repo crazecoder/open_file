@@ -20,9 +20,8 @@ public class OpenFilePlugin: NSObject, FlutterPlugin {
             let fileExist = FileManager.default.fileExists(atPath: filePath!)
             if fileExist {
                 let documentURL = URL(fileURLWithPath: filePath!)
-                let fileType = documentURL.pathExtension
                 if !self.canOpen(filePath: filePath!) {
-                    self.openSelectPanel(filePath: filePath!, fileType: fileType, result: result)
+                    self.openSelectPanel(filePath: filePath!, result: result)
                 } else {
                     self.open(documentURL: documentURL, result: result)
                 }
@@ -54,13 +53,12 @@ public class OpenFilePlugin: NSObject, FlutterPlugin {
         return result
     }
     
-    private func openSelectPanel(filePath: String, fileType: String, result: @escaping FlutterResult) {
+    private func openSelectPanel(filePath: String, result: @escaping FlutterResult) {
         let fileUrl = URL(fileURLWithPath: filePath)
         let openPanel = NSOpenPanel()
         openPanel.canChooseFiles = false
         openPanel.canChooseDirectories = true
         openPanel.allowsMultipleSelection = false
-        openPanel.allowedFileTypes = [fileType]
         openPanel.directoryURL = fileUrl
         openPanel.showsHiddenFiles = true
         openPanel.allowsOtherFileTypes = false
@@ -85,7 +83,7 @@ public class OpenFilePlugin: NSObject, FlutterPlugin {
     }
     
     private func open(documentURL: URL, result: FlutterResult) {
-        NSWorkspace.shared.open([documentURL], withAppBundleIdentifier: nil, options: .default, additionalEventParamDescriptor: nil, launchIdentifiers: nil)
+        _ = NSWorkspace.shared.open(documentURL)
         self.result(result: result, message: "done", type: 0)
     }
     
